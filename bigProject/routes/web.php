@@ -2,30 +2,34 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
+use App\Http\Controllers\LoginController;
 use App\Http\Controllers\RegisterController;
 
-// Halaman utama
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+// Halaman login
+Route::get('/login', [LoginController::class, 'index'])
+    ->name('login');
 
-// Login
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])
-        ->name('login');
+Route::post('/login', [LoginController::class, 'store'])
+    ->name('login.store');
 
-    Route::post('/login', [AuthController::class, 'login'])
-        ->name('login.store');
-});
-
+// Halaman register
 Route::get('/register', [RegisterController::class, 'index'])
     ->name('register');
 
 Route::post('/register', [RegisterController::class, 'store'])
     ->name('register.store');
 
-// Logout
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->middleware('auth')
-    ->name('logout');
+// Halaman setelah login
+Route::middleware('auth')->group(function () {
+
+    Route::get('/admin/dashboard', function () {
+        return view('admin.dashboard');
+    })->name('admin.dashboard');
+
+    Route::get('/customer/dashboard', function () {
+        return view('customer.dashboard');
+    })->name('customer.dashboard');
+
+    Route::post('/logout', [LoginController::class, 'logout'])
+        ->name('logout');
+});
