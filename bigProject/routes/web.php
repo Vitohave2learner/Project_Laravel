@@ -4,32 +4,40 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\Admin\CategoryController;
 
-// Halaman login
-Route::get('/login', [LoginController::class, 'index'])
-    ->name('login');
+// AUTH
+Route::get('/login', [LoginController::class, 'index'])->name('login');
+Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 
-Route::post('/login', [LoginController::class, 'store'])
-    ->name('login.store');
+Route::get('/register', [RegisterController::class, 'index'])->name('register');
+Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
 
-// Halaman register
-Route::get('/register', [RegisterController::class, 'index'])
-    ->name('register');
+// ADMIN
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
 
-Route::post('/register', [RegisterController::class, 'store'])
-    ->name('register.store');
+        Route::get('/dashboard', function () {
+            return view('admin.dashboard');
+        })->name('dashboard');
 
-// Halaman setelah login
-Route::middleware('auth')->group(function () {
+        Route::resource('categories', CategoryController::class);
+    });
 
-    Route::get('/admin/dashboard', function () {
-        return view('admin.dashboard');
-    })->name('admin.dashboard');
+// CUSTOMER
+Route::middleware(['auth', 'role:customer'])
+    ->prefix('customer')
+    ->name('customer.')
+    ->group(function () {
 
-    Route::get('/customer/dashboard', function () {
-        return view('customer.dashboard');
-    })->name('customer.dashboard');
+        Route::get('/dashboard', function () {
+            return view('customer.dashboard');
+        })->name('dashboard');
+    });
 
-    Route::post('/logout', [LoginController::class, 'logout'])
-        ->name('logout');
-});
+// LOGOUT
+Route::post('/logout', [LoginController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
