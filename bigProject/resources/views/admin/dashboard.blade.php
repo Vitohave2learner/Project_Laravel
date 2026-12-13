@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -28,7 +27,7 @@
             @csrf
 
             <button type="submit"
-                class="rounded-lg bg-red-600 px-5 py-3 text-white hover:bg-red-700">
+                style="background-color: red; color: white; padding: 12px 25px;">
                 Logout
             </button>
         </form>
