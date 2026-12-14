@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Data Kategori')
+@section('page-heading', 'Manajemen Kategori')
 
 @section('content')
 

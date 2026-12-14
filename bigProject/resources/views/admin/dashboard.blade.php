@@ -1,38 +1,95 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - ReUse Market</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
 
-<body class="min-h-screen bg-blue-50">
+@extends('layouts.admin')
 
-    <nav class="bg-blue-600 px-8 py-5 text-white">
-        <h1 class="text-xl font-bold">ReUse Market Admin</h1>
-    </nav>
+@section('title', 'Dashboard Admin')
+@section('page-heading', 'Dashboard')
 
-    <main class="mx-auto max-w-5xl px-6 py-12">
+@section('content')
 
-        <h2 class="text-3xl font-bold text-gray-800">
-            Selamat Datang, {{ Auth::user()->username }}!
+    <!-- WELCOME -->
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-slate-800">
+            Selamat Datang, {{ auth()->user()->username }}!
+        </h1>
+
+        <p class="text-slate-500 mt-2">
+            Selamat datang di halaman pengelolaan ReUse Market.
+            Kelola produk dan aktivitas toko melalui dashboard ini.
+        </p>
+    </div>
+
+
+    <!-- QUICK ACCESS -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+
+        <h2 class="text-lg font-bold mb-2">
+            Akses Cepat
         </h2>
 
-        <p class="mt-2 text-gray-600">
-            Selamat datang di halaman administrasi ReUse Market.
+        <p class="text-sm text-slate-500 mb-6">
+            Pilih menu untuk mengelola bagian toko.
         </p>
 
-        <form action="{{ route('logout') }}" method="POST" class="mt-8">
-            @csrf
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-            <button type="submit"
-                style="background-color: red; color: white; padding: 12px 25px;">
-                Logout
-            </button>
-        </form>
+            <!-- CATEGORY -->
+            <a href="{{ route('admin.categories.index') }}"
+               class="border border-slate-200 rounded-lg p-5 hover:border-blue-500 hover:bg-blue-50 transition">
 
-    </main>
+                <h3 class="font-semibold text-blue-700">
+                    Kelola Kategori
+                </h3>
 
-</body>
-</html>
+                <p class="text-sm text-slate-500 mt-2">
+                    Tambah, lihat, edit, dan hapus kategori produk.
+                </p>
+
+                <p class="text-sm text-blue-600 mt-4">
+                    Buka halaman kategori →
+                </p>
+            </a>
+
+            <!-- PRODUCTS -->
+            <div class="border border-slate-200 rounded-lg p-5 opacity-60">
+                <h3 class="font-semibold">Kelola Produk</h3>
+
+                <p class="text-sm text-slate-500 mt-2">
+                    Mengelola informasi, harga, stok, dan gambar produk.
+                </p>
+
+                <p class="text-xs text-slate-400 mt-4">
+                    Segera tersedia
+                </p>
+            </div>
+
+            <!-- ORDERS -->
+            <div class="border border-slate-200 rounded-lg p-5 opacity-60">
+                <h3 class="font-semibold">Kelola Pesanan</h3>
+
+                <p class="text-sm text-slate-500 mt-2">
+                    Memeriksa dan memperbarui status pesanan customer.
+                </p>
+
+                <p class="text-xs text-slate-400 mt-4">
+                    Segera tersedia
+                </p>
+            </div>
+
+            <!-- USERS -->
+            <div class="border border-slate-200 rounded-lg p-5 opacity-60">
+                <h3 class="font-semibold">Kelola Pengguna</h3>
+
+                <p class="text-sm text-slate-500 mt-2">
+                    Melihat dan mengelola akun customer.
+                </p>
+
+                <p class="text-xs text-slate-400 mt-4">
+                    Segera tersedia
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+@endsection
