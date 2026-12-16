@@ -5,6 +5,9 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Customer\CartController;
+use App\Http\Controllers\Customer\OrderController;
+
 
 // AUTH
 Route::get('/login', [LoginController::class, 'index'])->name('login');
@@ -62,8 +65,6 @@ Route::get('/', function () {
 
 })->middleware('auth');
 
-use App\Http\Controllers\Customer\CartController;
-use App\Http\Controllers\Customer\OrderController;
 
 Route::middleware('auth')->prefix('customer')->name('customer.')->group(function () {
 
