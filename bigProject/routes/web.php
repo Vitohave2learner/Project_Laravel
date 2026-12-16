@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ProductController;
 
 // AUTH
 Route::get('/login', [LoginController::class, 'index'])->name('login');
@@ -18,11 +19,16 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
 
+        // Dashboard Admin
         Route::get('/dashboard', function () {
             return view('admin.dashboard');
         })->name('dashboard');
 
+        // Kategori
         Route::resource('categories', CategoryController::class);
+
+        // Produk
+        Route::resource('products', ProductController::class);
     });
 
 // CUSTOMER
@@ -41,8 +47,9 @@ Route::post('/logout', [LoginController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// Kondisi login kalau admin dan customer
+// HALAMAN UTAMA
 Route::get('/', function () {
+
     if (!auth()->check()) {
         return redirect()->route('login');
     }
@@ -52,4 +59,5 @@ Route::get('/', function () {
     }
 
     return redirect()->route('customer.dashboard');
-});
+
+})->middleware('auth');
