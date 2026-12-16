@@ -1,46 +1,57 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Dashboard - ReUse Market</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@extends('layouts.app')
 
-<body class="min-h-screen bg-green-50">
+@section('judul', 'Dashboard Customer')
 
-    <nav class="bg-green-600 px-8 py-5 text-white">
-        <h1 class="text-xl font-bold">ReUse Market</h1>
-    </nav>
+@section('isi')
+    <p>Selamat datang di halaman customer untuk melihat daftar dan detail produk.</p>
 
-    <main class="mx-auto max-w-5xl px-6 py-12">
+    <hr>
 
-        <h2 class="text-3xl font-bold text-gray-800">
-            Selamat Datang, {{ Auth::user()->username }}!
-        </h2>
+    <h3>Ringkasan Data</h3>
+    <table border="1" cellpadding="8" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Total Produk</th>
+                <th>Total Kategori</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ $totalProduk }}</td>
+                <td>{{ $totalKategori }}</td>
+            </tr>
+        </tbody>
+    </table>
 
-        <p class="mt-2 text-gray-600">
-            Selamat berbelanja di ReUse Market.
-        </p>
-
-        <div class="mt-8 rounded-xl bg-white p-6 shadow-sm">
-            <h3 class="text-lg font-semibold">Informasi Akun</h3>
-
-            <p class="mt-3">Username: {{ Auth::user()->username }}</p>
-            <p>Email: {{ Auth::user()->email }}</p>
-            <p>Role: {{ Auth::user()->role }}</p>
-        </div>
-
-        <form action="{{ route('logout') }}" method="POST" class="mt-8">
-            @csrf
-
-            <button type="submit"
-                style="background-color: red; color: white; padding: 12px 25px;">
-                Logout
-            </button>
-        </form>
-
-    </main>
-
-</body>
-</html>
+    <h3>Produk Terbaru</h3>
+    <table border="1" cellpadding="8" cellspacing="0">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Kode</th>
+                <th>Nama Produk</th>
+                <th>Kategori</th>
+                <th>Harga</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($produkTerbaru as $produk)
+                <tr>
+                    <td>{{ $loop->iteration }}</td>
+                    <td>{{ $produk->kode ?? '-' }}</td>
+                    <td>{{ $produk->nama }}</td>
+                    <td>{{ $produk->kategori->nama ?? '-' }}</td>
+                    <td>Rp {{ number_format($produk->harga ?? 0, 0, ',', '.') }}</td>
+                    <td>
+                        <a href="{{ route('customer.catalog.show', $produk->id) }}">Detail</a>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="6">Belum ada data produk.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+@endsection
