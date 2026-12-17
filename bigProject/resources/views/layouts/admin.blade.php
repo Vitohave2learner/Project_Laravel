@@ -53,12 +53,11 @@
                 <!-- Menu yang belum dibuat -->
                 <div class="px-4 py-3 text-slate-500 flex justify-between">
                     <span>Produk</span>
-                    <span class="text-xs">Segera</span>
-                </div>
-
-                <div class="px-4 py-3 text-slate-500 flex justify-between">
-                    <span>Pesanan</span>
-                    <span class="text-xs">Segera</span>
+                    <a href="{{ route('admin.products.index') }}"
+                    class="block px-4 py-3 rounded-lg
+                    {{ request()->routeIs('admin.products.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">
+                        Produk
+                    </a>
                 </div>
 
                 <div class="px-4 py-3 text-slate-500 flex justify-between">
