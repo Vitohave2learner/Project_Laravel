@@ -1,74 +1,69 @@
 @extends('layouts.customer')
 
-@section('title', 'Riwayat pesanan')
-
-@php
-    $badge = [
-        'pending'    => 'bg-amber-100 text-amber-800',
-        'processing' => 'bg-blue-100 text-blue-800',
-        'shipped'    => 'bg-purple-100 text-purple-800',
-        'completed'  => 'bg-green-100 text-green-800',
-        'cancelled'  => 'bg-slate-200 text-slate-600',
-    ];
-@endphp
+@section('title', 'Riwayat Pesanan')
 
 @section('content')
-<h1 class="mb-6 text-2xl font-semibold">Riwayat pesanan</h1>
+<h1 class="mb-6 text-2xl font-bold">Riwayat Pesanan</h1>
 
-<form method="GET" class="mb-4 flex flex-wrap gap-2">
-    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nomor pesanan..."
-           class="w-full max-w-xs rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
-    <select name="status" class="rounded-md border border-slate-300 px-3 py-2 text-sm">
+<!-- Pencarian dan filter -->
+<form action="{{ route('customer.orders.index') }}" method="GET" class="mb-4 flex gap-2">
+    <input type="text" name="search" value="{{ request('search') }}"
+           placeholder="Cari nomor pesanan..."
+           class="w-full max-w-xs rounded-lg border border-slate-300 px-3 py-2 text-sm">
+
+    <select name="status" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
         <option value="">Semua status</option>
-        @foreach (\App\Models\Order::STATUSES as $key => $label)
-            <option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }}</option>
-        @endforeach
+        <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
+        <option value="processing" {{ request('status') == 'processing' ? 'selected' : '' }}>Processing</option>
+        <option value="shipped" {{ request('status') == 'shipped' ? 'selected' : '' }}>Shipped</option>
+        <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>Completed</option>
+        <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
     </select>
-    <button class="rounded-md bg-slate-800 px-4 py-2 text-sm text-white hover:bg-slate-700">Cari</button>
-    @if (request()->hasAny(['q', 'status']))
-        <a href="{{ route('customer.orders.index') }}" class="px-3 py-2 text-sm text-slate-500 hover:text-slate-800">Reset</a>
-    @endif
+
+    <button type="submit" class="rounded-lg bg-slate-800 px-4 py-2 text-sm text-white">
+        Cari
+    </button>
 </form>
 
-<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-    <table class="min-w-full divide-y divide-slate-200 text-sm">
-        <thead class="bg-slate-50 text-left text-slate-600">
+<div class="overflow-x-auto rounded-xl bg-white shadow-sm">
+    <table class="w-full text-sm">
+        <thead class="bg-slate-50 text-left">
             <tr>
-                <th class="px-4 py-3 font-medium">No. pesanan</th>
-                <th class="px-4 py-3 font-medium">Tanggal</th>
-                <th class="px-4 py-3 font-medium">Barang</th>
-                <th class="px-4 py-3 font-medium">Total</th>
-                <th class="px-4 py-3 font-medium">Status</th>
-                <th class="px-4 py-3"></th>
+                <th class="px-4 py-3">No. Pesanan</th>
+                <th class="px-4 py-3">Tanggal</th>
+                <th class="px-4 py-3">Barang</th>
+                <th class="px-4 py-3">Total</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Aksi</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
+        <tbody>
             @forelse ($orders as $order)
-                <tr>
-                    <td class="px-4 py-3 font-medium">{{ $order->order_number }}</td>
-                    <td class="px-4 py-3 whitespace-nowrap">{{ $order->created_at->format('d M Y, H:i') }}</td>
+                <tr class="border-t">
+                    <td class="px-4 py-3">{{ $order->order_number }}</td>
+                    <td class="px-4 py-3">{{ $order->created_at->format('d-m-Y') }}</td>
                     <td class="px-4 py-3">{{ $order->items_count }} item</td>
-                    <td class="px-4 py-3 whitespace-nowrap">Rp {{ number_format($order->total, 0, ',', '.') }}</td>
-                    <td class="px-4 py-3">
-                        <span class="rounded-full px-2.5 py-0.5 text-xs font-medium {{ $badge[$order->status] ?? 'bg-slate-100' }}">
-                            {{ $order->status_label }}
-                        </span>
-                    </td>
-                    <td class="px-4 py-3 text-right whitespace-nowrap">
-                        <a href="{{ route('customer.orders.show', $order) }}" class="text-blue-600 hover:underline">Lihat detail</a>
-                        @if ($order->status === 'pending')
-                            <form method="POST" action="{{ route('customer.orders.cancel', $order) }}" class="ml-3 inline"
-                                  onsubmit="return confirm('Batalkan pesanan {{ $order->order_number }}?')">
-                                @csrf @method('PATCH')
-                                <button class="text-red-600 hover:underline">Batalkan</button>
+                    <td class="px-4 py-3">Rp {{ number_format($order->total, 0, ',', '.') }}</td>
+                    <td class="px-4 py-3">{{ ucfirst($order->status) }}</td>
+                    <td class="flex gap-3 px-4 py-3">
+                        <a href="{{ route('customer.orders.show', $order) }}" class="text-blue-600 hover:underline">
+                            Detail
+                        </a>
+
+                        @if ($order->status == 'pending')
+                            <form action="{{ route('customer.orders.cancel', $order) }}" method="POST"
+                                  onsubmit="return confirm('Batalkan pesanan ini?')">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="text-red-600 hover:underline">Batalkan</button>
                             </form>
                         @endif
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="px-4 py-10 text-center text-slate-500">
-                        {{ request()->hasAny(['q', 'status']) ? 'Tidak ada pesanan yang cocok.' : 'Belum ada pesanan.' }}
+                    <td colspan="6" class="px-4 py-8 text-center text-slate-500">
+                        Belum ada pesanan.
                     </td>
                 </tr>
             @endforelse
@@ -76,5 +71,7 @@
     </table>
 </div>
 
-<div class="mt-4">{{ $orders->links() }}</div>
+<div class="mt-4">
+    {{ $orders->links() }}
+</div>
 @endsection

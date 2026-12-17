@@ -66,6 +66,7 @@ Route::middleware('auth')->prefix('customer')->name('customer.')->group(function
         Route::delete('/cart/{cartItem}', [CartController::class, 'destroy'])->name('cart.destroy');
 
         // Pesanan
+        Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
