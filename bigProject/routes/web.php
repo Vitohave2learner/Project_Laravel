@@ -7,7 +7,9 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\OrderController;
-
+use App\Http\Controllers\CustomerProductController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\UserController;
 
 // AUTH
 Route::get('/login', [LoginController::class, 'index'])->name('login');
@@ -32,6 +34,18 @@ Route::middleware(['auth', 'role:admin'])
 
         // Produk
         Route::resource('products', ProductController::class);
+
+        // Pesanan Admin
+        Route::get('/orders', [AdminOrderController::class, 'index'])
+            ->name('orders.index');
+
+        Route::get('/orders/{order}', [AdminOrderController::class, 'show'])
+            ->name('orders.show');
+
+        Route::patch('/orders/{order}', [AdminOrderController::class, 'update'])
+            ->name('orders.update');
+
+        Route::resource('users', UserController::class);
     });
 
 // CUSTOMER
@@ -40,11 +54,18 @@ Route::middleware(['auth', 'role:customer'])
     ->name('customer.')
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return view('customer.dashboard');
-        })->name('dashboard');
-    });
+        // Dashboard
+        Route::get('/dashboard', [CustomerProductController::class, 'dashboard'])
+            ->name('dashboard');
 
+        // Katalog Produk
+        Route::get('/catalog', [CustomerProductController::class, 'index'])
+            ->name('catalog.index');
+
+        Route::get('/catalog/{id}', [CustomerProductController::class, 'show'])
+            ->name('catalog.show');
+    });
+    
 // LOGOUT
 Route::post('/logout', [LoginController::class, 'logout'])
     ->middleware('auth')

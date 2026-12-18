@@ -14,16 +14,26 @@
             </p>
         </div>
 
-        <button class="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
+        <a href="{{ route('admin.products.create') }}"
+           class="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
             + Tambah Produk
-        </button>
+        </a>
     </div>
 
-    <div class="overflow-hidden rounded-xl bg-white shadow">
+    @if (session('success'))
+        <div class="rounded-lg bg-green-100 p-4 text-green-700">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    <div class="overflow-x-auto rounded-xl bg-white shadow">
+
         <table class="w-full text-left text-sm">
+
             <thead class="bg-gray-100 text-gray-600">
                 <tr>
                     <th class="px-6 py-4">No</th>
+                    <th class="px-6 py-4">Gambar</th>
                     <th class="px-6 py-4">Nama Produk</th>
                     <th class="px-6 py-4">Kategori</th>
                     <th class="px-6 py-4">Harga</th>
@@ -33,10 +43,25 @@
             </thead>
 
             <tbody class="divide-y divide-gray-100">
+
                 @forelse ($products as $product)
-                    <tr>
+
+                    <tr class="hover:bg-gray-50">
+
                         <td class="px-6 py-4">
                             {{ $loop->iteration }}
+                        </td>
+
+                        <td class="px-6 py-4">
+                            @if ($product->image)
+                                <img src="{{ asset('storage/' . $product->image) }}"
+                                     alt="{{ $product->name }}"
+                                     class="h-14 w-14 rounded-lg object-cover">
+                            @else
+                                <div class="h-14 w-14 rounded-lg bg-gray-100 flex items-center justify-center text-xs text-gray-400">
+                                    No Image
+                                </div>
+                            @endif
                         </td>
 
                         <td class="px-6 py-4 font-medium text-gray-800">
@@ -56,20 +81,47 @@
                         </td>
 
                         <td class="px-6 py-4">
-                            <span class="text-gray-400">
-                                Belum tersedia
-                            </span>
+                            <div class="flex items-center gap-3">
+
+                                <a href="{{ route('admin.products.edit', $product->id) }}"
+                                   class="text-blue-600 hover:text-blue-800">
+                                    Edit
+                                </a>
+
+                                <form action="{{ route('admin.products.destroy', $product->id) }}"
+                                      method="POST"
+                                      onsubmit="return confirm('Yakin ingin menghapus produk ini?')">
+
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit"
+                                            class="text-red-600 hover:text-red-800">
+                                        Hapus
+                                    </button>
+
+                                </form>
+
+                            </div>
                         </td>
+
                     </tr>
+
                 @empty
+
                     <tr>
-                        <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                        <td colspan="7"
+                            class="px-6 py-8 text-center text-gray-500">
                             Belum ada produk.
                         </td>
                     </tr>
+
                 @endforelse
+
             </tbody>
+
         </table>
+
     </div>
 
 </div>
