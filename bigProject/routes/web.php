@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\OrderController;
+use App\Http\Controllers\Customer\ReviewController;
+use App\Http\Controllers\Customer\ProfileController;
 
 
 // AUTH
@@ -79,4 +81,36 @@ Route::middleware('auth')->prefix('customer')->name('customer.')->group(function
         Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+
+
+        // Review Produk
+        Route::get('/reviews', [ReviewController::class, 'index'])
+            ->name('reviews.index');
+
+        Route::get('/products/{product}/reviews/create', [ReviewController::class, 'create'])
+            ->name('reviews.create');
+
+        Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])
+            ->name('reviews.store');
+
+        Route::get('/reviews/{review}/edit', [ReviewController::class, 'edit'])
+            ->name('reviews.edit');
+
+        Route::put('/reviews/{review}', [ReviewController::class, 'update'])
+            ->name('reviews.update');
+
+        Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])
+            ->name('reviews.destroy');
+
+            // Profil Customer
+        Route::get('/profile', [ProfileController::class, 'edit'])
+            ->name('profile.edit');
+
+        Route::put('/profile', [ProfileController::class, 'update'])
+            ->name('profile.update');
+
+            // Produk Customer
+        Route::get('/products', [ProductController::class, 'index'])
+            ->name('products.index');
+
 });
