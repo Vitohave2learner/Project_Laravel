@@ -1,12 +1,22 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\RegisterController;
+
+// ADMIN CONTROLLERS
 use App\Http\Controllers\Admin\CategoryController;
-use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+
+// CUSTOMER CONTROLLERS
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\OrderController;
+use App\Http\Controllers\CustomerProductController;
+use App\Http\Controllers\Customer\ReviewController;
+use App\Http\Controllers\Customer\ProfileController;
 
 
 // AUTH
@@ -16,13 +26,13 @@ Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 Route::get('/register', [RegisterController::class, 'index'])->name('register');
 Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
 
+
 // ADMIN
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
 
-        // Dashboard Admin
         Route::get('/dashboard', function () {
             return view('admin.dashboard');
         })->name('dashboard');
@@ -31,9 +41,9 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('categories', CategoryController::class);
 
         // Produk
-        Route::resource('products', ProductController::class);
+        Route::resource('products', AdminProductController::class);
 
-        // Pesanan Admin
+        // Pesanan
         Route::get('/orders', [AdminOrderController::class, 'index'])
             ->name('orders.index');
 
@@ -43,11 +53,10 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('/orders/{order}', [AdminOrderController::class, 'update'])
             ->name('orders.update');
 
+        // Pengguna
         Route::resource('users', UserController::class);
-        
-        Route::get('/users', [UserController::class, 'index'])
-            ->name('users.index');
     });
+
 
 // CUSTOMER
 Route::middleware(['auth', 'role:customer'])
@@ -55,56 +64,50 @@ Route::middleware(['auth', 'role:customer'])
     ->name('customer.')
     ->group(function () {
 
-        // Dashboard
+        // Dashboard dan katalog
         Route::get('/dashboard', [CustomerProductController::class, 'dashboard'])
             ->name('dashboard');
 
-        // Katalog Produk
         Route::get('/catalog', [CustomerProductController::class, 'index'])
             ->name('catalog.index');
 
         Route::get('/catalog/{id}', [CustomerProductController::class, 'show'])
             ->name('catalog.show');
-    });
-    
-// LOGOUT
-Route::post('/logout', [LoginController::class, 'logout'])
-    ->middleware('auth')
-    ->name('logout');
 
-// HALAMAN UTAMA
-Route::get('/', function () {
-
-    if (!auth()->check()) {
-        return redirect()->route('login');
-    }
-
-    if (auth()->user()->role === 'admin') {
-        return redirect()->route('admin.dashboard');
-    }
-
-    return redirect()->route('customer.dashboard');
-
-})->middleware('auth');
-
-
-Route::middleware('auth')->prefix('customer')->name('customer.')->group(function () {
+        // Produk
+        Route::get('/products', [CustomerProductController::class, 'index'])
+            ->name('products.index');
 
         // Keranjang
-        Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-        Route::post('/cart/{product}', [CartController::class, 'store'])->name('cart.store');
-        Route::patch('/cart/{cartItem}', [CartController::class, 'update'])->name('cart.update');
-        Route::delete('/cart/{cartItem}', [CartController::class, 'destroy'])->name('cart.destroy');
+        Route::get('/cart', [CartController::class, 'index'])
+            ->name('cart.index');
+
+        Route::post('/cart/{product}', [CartController::class, 'store'])
+            ->name('cart.store');
+
+        Route::patch('/cart/{cartItem}', [CartController::class, 'update'])
+            ->name('cart.update');
+
+        Route::delete('/cart/{cartItem}', [CartController::class, 'destroy'])
+            ->name('cart.destroy');
 
         // Pesanan
-        Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
-        Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-        Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
-        Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
-        Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+        Route::get('/checkout', [OrderController::class, 'checkout'])
+            ->name('checkout');
 
+        Route::get('/orders', [OrderController::class, 'index'])
+            ->name('orders.index');
 
-        // Review Produk
+        Route::post('/orders', [OrderController::class, 'store'])
+            ->name('orders.store');
+
+        Route::get('/orders/{order}', [OrderController::class, 'show'])
+            ->name('orders.show');
+
+        Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])
+            ->name('orders.cancel');
+
+        // Review
         Route::get('/reviews', [ReviewController::class, 'index'])
             ->name('reviews.index');
 
@@ -123,15 +126,28 @@ Route::middleware('auth')->prefix('customer')->name('customer.')->group(function
         Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])
             ->name('reviews.destroy');
 
-            // Profil Customer
+        // Profil
         Route::get('/profile', [ProfileController::class, 'edit'])
             ->name('profile.edit');
 
         Route::put('/profile', [ProfileController::class, 'update'])
             ->name('profile.update');
+    });
 
-            // Produk Customer
-        Route::get('/products', [ProductController::class, 'index'])
-            ->name('products.index');
 
-});
+// LOGOUT
+Route::post('/logout', [LoginController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+
+// HALAMAN UTAMA
+Route::get('/', function () {
+
+    if (auth()->user()->role === 'admin') {
+        return redirect()->route('admin.dashboard');
+    }
+
+    return redirect()->route('customer.dashboard');
+
+})->middleware('auth');
