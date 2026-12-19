@@ -6,84 +6,88 @@ use App\Http\Controllers\Controller;
 use App\Models\CartItem;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class CartController extends Controller
 {
-    // READ: daftar keranjang + pencarian
+    // Menampilkan isi keranjang + pencarian
     public function index(Request $request)
     {
-        $userId = $request->user()->id;
+        $query = CartItem::with('product')->where('user_id', Auth::id());
 
-        $items = CartItem::with('product')
-            ->where('user_id', $userId)
-            ->when($request->q, function ($query, $q) {
-                $query->whereHas('product', fn ($p) => $p->where('name', 'like', "%{$q}%"));
-            })
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+        if ($request->search) {
+            $query->whereHas('product', function ($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->search . '%');
+            });
+        }
 
-        // Total dihitung dari seluruh isi keranjang (bukan hasil pencarian)
-        $allItems = CartItem::with('product')->where('user_id', $userId)->get();
-        $total = $allItems->sum(fn ($i) => $i->quantity * $i->product->price);
+        $items = $query->latest()->paginate(10)->withQueryString();
 
-        return view('customer.cart.index', [
-            'items'      => $items,
-            'total'      => $total,
-            'totalItems' => $allItems->sum('quantity'),
-        ]);
+        return view('customer.cart.index', compact('items'));
     }
 
-    // CREATE: tambah produk ke keranjang
+    // Menambahkan produk ke keranjang
     public function store(Request $request, Product $product)
     {
-        $data = $request->validate([
-            'quantity' => ['nullable', 'integer', 'min:1'],
-        ]);
-        $qty = $data['quantity'] ?? 1;
-
-        $item = CartItem::firstOrNew([
-            'user_id'    => $request->user()->id,
-            'product_id' => $product->id,
+        $request->validate([
+            'quantity' => 'nullable|integer|min:1',
         ]);
 
-        $newQty = ($item->exists ? $item->quantity : 0) + $qty;
+        $quantity = $request->quantity ?? 1;
 
-        if ($newQty > $product->stock) {
-            return back()->with('error', "Stok {$product->name} hanya tersisa {$product->stock}.");
+        // Cek apakah produk sudah ada di keranjang
+        $item = CartItem::where('user_id', Auth::id())
+            ->where('product_id', $product->id)
+            ->first();
+
+        $newQuantity = $item ? $item->quantity + $quantity : $quantity;
+
+        if ($newQuantity > $product->stock) {
+            return back()->with('error', 'Stok ' . $product->name . ' tidak mencukupi.');
         }
 
-        $item->quantity = $newQty;
-        $item->save();
+        if ($item) {
+            $item->update(['quantity' => $newQuantity]);
+        } else {
+            CartItem::create([
+                'user_id' => Auth::id(),
+                'product_id' => $product->id,
+                'quantity' => $quantity,
+            ]);
+        }
 
-        return back()->with('success', "{$product->name} ditambahkan ke keranjang.");
+        return back()->with('success', 'Produk berhasil ditambahkan ke keranjang.');
     }
 
-    // UPDATE: ubah jumlah
+    // Mengubah jumlah barang
     public function update(Request $request, CartItem $cartItem)
     {
-        abort_unless($cartItem->user_id === $request->user()->id, 403);
-
-        $data = $request->validate([
-            'quantity' => ['required', 'integer', 'min:1'],
-        ]);
-
-        if ($data['quantity'] > $cartItem->product->stock) {
-            return back()->with('error', "Stok {$cartItem->product->name} hanya tersisa {$cartItem->product->stock}.");
+        if ($cartItem->user_id != Auth::id()) {
+            abort(403);
         }
 
-        $cartItem->update(['quantity' => $data['quantity']]);
+        $request->validate([
+            'quantity' => 'required|integer|min:1',
+        ]);
 
-        return back()->with('success', 'Jumlah barang diperbarui.');
+        if ($request->quantity > $cartItem->product->stock) {
+            return back()->with('error', 'Stok ' . $cartItem->product->name . ' tidak mencukupi.');
+        }
+
+        $cartItem->update(['quantity' => $request->quantity]);
+
+        return back()->with('success', 'Jumlah barang berhasil diubah.');
     }
 
-    // DELETE: hapus dari keranjang
-    public function destroy(Request $request, CartItem $cartItem)
+    // Menghapus barang dari keranjang
+    public function destroy(CartItem $cartItem)
     {
-        abort_unless($cartItem->user_id === $request->user()->id, 403);
+        if ($cartItem->user_id != Auth::id()) {
+            abort(403);
+        }
 
         $cartItem->delete();
 
-        return back()->with('success', 'Barang dihapus dari keranjang.');
+        return back()->with('success', 'Barang berhasil dihapus dari keranjang.');
     }
 }

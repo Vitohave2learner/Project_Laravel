@@ -11,6 +11,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
+        'name',
         'username',
         'email',
         'password',
@@ -19,6 +20,7 @@ class User extends Authenticatable
 
     protected $hidden = [
         'password',
+        'remember_token',
     ];
 
     protected function casts(): array
@@ -31,11 +33,11 @@ class User extends Authenticatable
 
     public function cartItems()
     {
-        return $this->hasMany(\App\Models\CartItem::class);
+        return $this->hasMany(CartItem::class);
     }
 
     public function orders()
     {
-        return $this->hasMany(\App\Models\Order::class);
+        return $this->hasMany(Order::class);
     }
 }

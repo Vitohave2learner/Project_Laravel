@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('judul', 'Dashboard Customer')
@@ -28,7 +29,6 @@
         <thead>
             <tr>
                 <th>No</th>
-                <th>Kode</th>
                 <th>Nama Produk</th>
                 <th>Kategori</th>
                 <th>Harga</th>
@@ -39,17 +39,18 @@
             @forelse ($produkTerbaru as $produk)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
-                    <td>{{ $produk->kode ?? '-' }}</td>
-                    <td>{{ $produk->nama }}</td>
-                    <td>{{ $produk->kategori->nama ?? '-' }}</td>
-                    <td>Rp {{ number_format($produk->harga ?? 0, 0, ',', '.') }}</td>
+                    <td>{{ $produk->name }}</td>
+                    <td>{{ $produk->category?->name ?? '-' }}</td>
+                    <td>Rp {{ number_format($produk->price, 0, ',', '.') }}</td>
                     <td>
-                        <a href="{{ route('customer.catalog.show', $produk->id) }}">Detail</a>
+                        <a href="{{ route('customer.catalog.show', $produk->id) }}">
+                            Detail
+                        </a>
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6">Belum ada data produk.</td>
+                    <td colspan="5">Belum ada data produk.</td>
                 </tr>
             @endforelse
         </tbody>

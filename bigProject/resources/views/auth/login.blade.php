@@ -115,10 +115,6 @@
                 </p>
             </div>
 
-            <p class="mt-6 text-center text-xs text-gray-400">
-                Belanja bijak, gunakan kembali, kurangi limbah.
-            </p>
-
         </div>
     </main>
 

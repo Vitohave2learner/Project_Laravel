@@ -14,8 +14,9 @@
             <input type="text"
                    name="search"
                    value="{{ old('search', request('search')) }}"
-                   placeholder="Cari nama atau kode produk"
+                   placeholder="Cari nama produk"
                    style="width: 100%;">
+
             @error('search')
                 <p style="color: #dc2626; font-size: 12px; margin: 6px 0 0;">{{ $message }}</p>
             @enderror
@@ -25,12 +26,15 @@
             <label style="display: block; font-size: 13px; margin-bottom: 6px;">Filter Kategori</label>
             <select name="category_id" style="width: 100%;">
                 <option value="">-- Semua Kategori --</option>
+
                 @foreach ($kategoris as $kategori)
-                    <option value="{{ $kategori->id }}" {{ (string) request('category_id') === (string) $kategori->id ? 'selected' : '' }}>
-                        {{ $kategori->nama }}
+                    <option value="{{ $kategori->id }}"
+                        {{ (string) request('category_id') === (string) $kategori->id ? 'selected' : '' }}>
+                        {{ $kategori->name }}
                     </option>
                 @endforeach
             </select>
+
             @error('category_id')
                 <p style="color: #dc2626; font-size: 12px; margin: 6px 0 0;">{{ $message }}</p>
             @enderror
@@ -45,19 +49,39 @@
     <div class="grid">
         @forelse ($produks as $produk)
             <div class="card">
-                <div>
-                    <span class="badge">{{ $produk->kategori->nama ?? '-' }}</span>
-                    <p style="font-family: monospace; font-size: 12px; color: #64748b; margin-bottom: 6px;">
-                        #{{ $loop->iteration }} &bull; Kode: {{ $produk->kode ?? '-' }}
-                    </p>
-                    <h3>{{ $produk->nama }}</h3>
-                    <p>{{ $produk->deskripsi ?? 'Belum ada deskripsi produk.' }}</p>
+
+                {{-- GAMBAR PRODUK --}}
+                @if ($produk->image)
+                    <div style="width: 100%; height: 190px; overflow: hidden; border-radius: 10px; background: #f3f4f6; margin-bottom: 12px;">
+                        <img
+                            src="{{ asset('storage/' . $produk->image) }}"
+                            alt="{{ $produk->name }}"
+                            style="width: 100%; height: 100%; object-fit: contain; display: block;"
+                        >
+                    </div>
+                @else
+                    <div style="width: 100%; height: 190px; background: #f3f4f6; border-radius: 10px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; color: #9ca3af;">
+                        Tidak ada gambar
+                    </div>
+                @endif
+
+                <span class="badge">{{ $produk->category?->name ?? '-' }}</span>
+
+                <p style="font-family: monospace; font-size: 12px; color: #64748b; margin-bottom: 6px;">
+                    #{{ $loop->iteration }}
+                </p>
+
+                <h3>{{ $produk->name }}</h3>
+
+                <p>{{ $produk->description ?? 'Belum ada deskripsi produk.' }}</p>
+
+                <div class="harga">
+                    Rp {{ number_format($produk->price, 0, ',', '.') }}
                 </div>
 
-                <div>
-                    <div class="harga">Rp {{ number_format($produk->harga ?? 0, 0, ',', '.') }}</div>
-                    <a href="{{ route('customer.catalog.show', $produk->id) }}" class="btn">Lihat Detail</a>
-                </div>
+                <a href="{{ route('customer.catalog.show', $produk->id) }}" class="btn">
+                    Lihat Detail
+                </a>
             </div>
         @empty
             <div class="card" style="grid-column: 1 / -1; text-align: center;">

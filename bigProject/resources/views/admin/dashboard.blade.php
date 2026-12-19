@@ -18,7 +18,6 @@
         </p>
     </div>
 
-
     <!-- QUICK ACCESS -->
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
 
@@ -50,43 +49,56 @@
             </a>
 
             <!-- PRODUCTS -->
-            <div class="border border-slate-200 rounded-lg p-5 opacity-60">
-                <h3 class="font-semibold">Kelola Produk</h3>
+            <a href="{{ route('admin.products.index') }}"
+               class="border border-slate-200 rounded-lg p-5 hover:border-blue-500 hover:bg-blue-50 transition">
+
+                <h3 class="font-semibold text-blue-700">
+                    Kelola Produk
+                </h3>
 
                 <p class="text-sm text-slate-500 mt-2">
                     Mengelola informasi, harga, stok, dan gambar produk.
                 </p>
 
-                <p class="text-xs text-slate-400 mt-4">
-                    Segera tersedia
+                <p class="text-sm text-blue-600 mt-4">
+                    Buka halaman produk →
                 </p>
-            </div>
+            </a>
 
             <!-- ORDERS -->
-            <div class="border border-slate-200 rounded-lg p-5 opacity-60">
-                <h3 class="font-semibold">Kelola Pesanan</h3>
+            <a href="{{ route('admin.orders.index') }}"
+               class="border border-slate-200 rounded-lg p-5 hover:border-blue-500 hover:bg-blue-50 transition">
+
+                <h3 class="font-semibold text-blue-700">
+                    Kelola Pesanan
+                </h3>
 
                 <p class="text-sm text-slate-500 mt-2">
-                    Memeriksa dan memperbarui status pesanan customer.
+                    Memeriksa pesanan dan memperbarui status pesanan customer.
                 </p>
 
-                <p class="text-xs text-slate-400 mt-4">
-                    Segera tersedia
+                <p class="text-sm text-blue-600 mt-4">
+                    Buka halaman pesanan →
                 </p>
-            </div>
+            </a>
 
             <!-- USERS -->
-            <div class="border border-slate-200 rounded-lg p-5 opacity-60">
-                <h3 class="font-semibold">Kelola Pengguna</h3>
+            <a href="{{ route('admin.users.index') }}"
+            class="block border border-slate-200 rounded-lg p-5 hover:border-blue-400 hover:bg-blue-50 transition">
+
+                <h3 class="font-semibold text-slate-700">
+                    Kelola Pengguna
+                </h3>
 
                 <p class="text-sm text-slate-500 mt-2">
                     Melihat dan mengelola akun customer.
                 </p>
 
-                <p class="text-xs text-slate-400 mt-4">
-                    Segera tersedia
-                </p>
-            </div>
+                <span class="inline-block mt-4 text-sm text-blue-600 font-medium">
+                    Lihat Pengguna →
+                </span>
+
+            </a>
 
         </div>
 
