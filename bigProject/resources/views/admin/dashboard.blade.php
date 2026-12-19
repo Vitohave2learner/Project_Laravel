@@ -83,7 +83,8 @@
             </a>
 
             <!-- USERS -->
-            <div class="border border-slate-200 rounded-lg p-5 opacity-60">
+            <a href="{{ route('admin.users.index') }}"
+            class="block border border-slate-200 rounded-lg p-5 hover:border-blue-400 hover:bg-blue-50 transition">
 
                 <h3 class="font-semibold text-slate-700">
                     Kelola Pengguna
@@ -93,10 +94,11 @@
                     Melihat dan mengelola akun customer.
                 </p>
 
-                <p class="text-xs text-slate-400 mt-4">
-                    Segera tersedia
-                </p>
-            </div>
+                <span class="inline-block mt-4 text-sm text-blue-600 font-medium">
+                    Lihat Pengguna →
+                </span>
+
+            </a>
 
         </div>
 

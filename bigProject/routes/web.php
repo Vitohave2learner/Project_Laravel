@@ -11,6 +11,7 @@ use App\Http\Controllers\CustomerProductController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\UserController;
 
+
 // AUTH
 Route::get('/login', [LoginController::class, 'index'])->name('login');
 Route::post('/login', [LoginController::class, 'store'])->name('login.store');
@@ -46,6 +47,9 @@ Route::middleware(['auth', 'role:admin'])
             ->name('orders.update');
 
         Route::resource('users', UserController::class);
+        
+        Route::get('/users', [UserController::class, 'index'])
+            ->name('users.index');
     });
 
 // CUSTOMER
